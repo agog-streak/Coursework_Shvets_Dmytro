@@ -1,0 +1,38 @@
+
+{% extends 'base.html' %}
+
+{% block title %}Скарга на коментар{% endblock %}
+
+{% block content %}
+
+<div class="row justify-content-center">
+    <div class="col-lg-7">
+        <div class="content-box shadow-sm">
+
+            <h2 class="mb-4">Скарга на коментар</h2>
+
+            <div class="alert alert-light border">
+                {{ comment.content }}
+            </div>
+
+            <form method="post"
+                  action="{% url 'report_comment' comment.pk %}">
+                {% csrf_token %}
+
+                {{ form.as_p }}
+
+                <button type="submit" class="btn btn-danger">
+                    Надіслати скаргу
+                </button>
+
+                <a href="{% url 'post_detail' comment.post_id %}"
+                   class="btn btn-outline-secondary">
+                    Скасувати
+                </a>
+            </form>
+
+        </div>
+    </div>
+</div>
+
+{% endblock %}

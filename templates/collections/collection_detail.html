@@ -1,0 +1,58 @@
+
+{% extends 'base.html' %}
+
+{% block title %}{{ collection.title }}{% endblock %}
+
+{% block content %}
+
+<div class="content-box shadow-sm">
+
+    <h2>{{ collection.title }}</h2>
+    <p class="text-muted">{{ collection.description }}</p>
+
+    <div class="d-flex gap-2 mb-4">
+        <a href="{% url 'collection_edit' collection.pk %}"
+           class="btn btn-outline-primary">
+            Редагувати
+        </a>
+
+        <form method="post"
+              action="{% url 'collection_delete' collection.pk %}"
+              onsubmit="return confirm('Видалити добірку?');">
+            {% csrf_token %}
+            <button type="submit" class="btn btn-outline-danger">
+                Видалити добірку
+            </button>
+        </form>
+    </div>
+
+    <hr>
+
+    <h4 class="mb-3">Дописи добірки</h4>
+
+    {% for item in collection_posts %}
+        <div class="border-bottom py-3">
+            <h5>{{ item.post.title }}</h5>
+
+            <a href="{% url 'post_detail' item.post.pk %}"
+               class="btn btn-sm btn-outline-primary">
+                Читати
+            </a>
+
+            <form method="post"
+                  action="{% url 'remove_post_from_collection' collection.pk item.post.pk %}"
+                  class="d-inline">
+                {% csrf_token %}
+                <button type="submit"
+                        class="btn btn-sm btn-outline-danger">
+                    Прибрати
+                </button>
+            </form>
+        </div>
+    {% empty %}
+        <p>У цій добірці поки немає дописів.</p>
+    {% endfor %}
+
+</div>
+
+{% endblock %}

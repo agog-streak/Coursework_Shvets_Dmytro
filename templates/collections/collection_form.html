@@ -1,0 +1,31 @@
+
+{% extends 'base.html' %}
+
+{% block title %}{{ page_title }}{% endblock %}
+
+{% block content %}
+
+<div class="row justify-content-center">
+    <div class="col-lg-8">
+        <div class="content-box shadow-sm">
+            <h2 class="mb-4">{{ page_title }}</h2>
+
+            <form method="post">
+                {% csrf_token %}
+
+                {{ form.as_p }}
+
+                <button type="submit" class="btn btn-primary">
+                    Зберегти
+                </button>
+
+                <a href="{% url 'collection_list' %}"
+                   class="btn btn-outline-secondary">
+                    Скасувати
+                </a>
+            </form>
+        </div>
+    </div>
+</div>
+
+{% endblock %}

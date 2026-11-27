@@ -1,0 +1,107 @@
+
+{% extends 'base.html' %}
+
+{% block title %}Головна — Blog Platform{% endblock %}
+
+{% block content %}
+
+<div class="mb-5">
+    <h1 class="fw-bold">Тематичний блог</h1>
+    <p class="text-muted">
+        Читай цікаві матеріали, знаходь нові ідеї та ділися думками.
+    </p>
+</div>
+
+<div class="card border-0 shadow-sm mb-4">
+    <div class="card-body">
+        <form method="get" action="{% url 'post_list' %}">
+            <div class="row g-3">
+                <div class="col-md-6">
+                    <input
+                        type="text"
+                        name="q"
+                        class="form-control"
+                        placeholder="Пошук дописів..."
+                        value="{{ query }}"
+                    >
+                </div>
+
+                <div class="col-md-4">
+                    <select name="category" class="form-select">
+                        <option value="">Усі категорії</option>
+
+                        {% for category in categories %}
+                            <option
+                                value="{{ category.id }}"
+                                {% if selected_category == category.id|stringformat:"s" %}
+                                    selected
+                                {% endif %}
+                            >
+                                {{ category.name }}
+                            </option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div class="col-md-2">
+                    <button type="submit" class="btn btn-primary w-100">
+                        Знайти
+                    </button>
+                </div>
+            </div>
+        </form>
+    </div>
+</div>
+
+<div class="row g-4">
+    {% for post in posts %}
+        <div class="col-md-6 col-lg-4">
+            <div class="card post-card shadow-sm h-100">
+                <div class="card-body d-flex flex-column">
+
+                    <div class="mb-3">
+                        <span class="badge category-badge">
+                            {{ post.category.name }}
+                        </span>
+                    </div>
+
+                    <h5 class="card-title fw-bold">
+                        <a href="{% url 'post_detail' post.pk %}">
+                            {{ post.title }}
+                        </a>
+                    </h5>
+
+                    <p class="card-text text-muted">
+                        {{ post.content|truncatechars:150 }}
+                    </p>
+
+                    <div class="mt-auto">
+                        <hr>
+                        <div class="d-flex justify-content-between">
+                            <small class="text-muted">
+                                {{ post.author.username }}
+                            </small>
+                            <small class="text-muted">
+                                {{ post.created_at|date:"d.m.Y" }}
+                            </small>
+                        </div>
+
+                        <a href="{% url 'post_detail' post.pk %}"
+                           class="btn btn-outline-primary btn-sm mt-3">
+                            Читати далі
+                        </a>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+    {% empty %}
+        <div class="col-12">
+            <div class="alert alert-info">
+                Дописів не знайдено.
+            </div>
+        </div>
+    {% endfor %}
+</div>
+
+{% endblock %}

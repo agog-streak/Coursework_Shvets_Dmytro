@@ -1,0 +1,58 @@
+
+{% extends 'base.html' %}
+
+{% block title %}Історія редакцій{% endblock %}
+
+{% block content %}
+
+<a href="{% url 'post_detail' post.pk %}"
+   class="btn btn-outline-secondary mb-4">
+    ← Назад до допису
+</a>
+
+<div class="content-box shadow-sm">
+
+    <h2 class="fw-bold mb-2">
+        Історія редакцій
+    </h2>
+
+    <p class="text-muted mb-4">
+        Допис: {{ post.title }}
+    </p>
+
+    {% for revision in revisions %}
+
+        <div class="card mb-3 border-0 bg-light">
+            <div class="card-body">
+
+                <div class="d-flex justify-content-between mb-3">
+                    <strong>
+                        Версія від
+                        {{ revision.created_at|date:"d.m.Y H:i" }}
+                    </strong>
+
+                    <span class="text-muted">
+                        {{ revision.edited_by.username }}
+                    </span>
+                </div>
+
+                <h5>{{ revision.title }}</h5>
+
+                <div>
+                    {{ revision.content|linebreaks }}
+                </div>
+
+            </div>
+        </div>
+
+    {% empty %}
+
+        <div class="alert alert-info">
+            Цей допис ще не редагувався.
+        </div>
+
+    {% endfor %}
+
+</div>
+
+{% endblock %}

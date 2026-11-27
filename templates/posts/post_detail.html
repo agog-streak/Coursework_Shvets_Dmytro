@@ -1,0 +1,159 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ post.title }}{% endblock %}
+
+{% block content %}
+
+<a href="{% url 'post_list' %}"
+   class="btn btn-outline-secondary mb-4">
+    ← Назад до дописів
+</a>
+
+
+{% if user.is_authenticated %}
+
+    <hr class="my-4">
+
+    <div class="d-flex flex-wrap gap-3 align-items-center">
+
+        <form method="post"
+              action="{% url 'toggle_saved_post' post.pk %}">
+            {% csrf_token %}
+
+            <button type="submit" class="btn btn-outline-primary">
+                {% if is_saved %}
+                    ★ Прибрати зі збережених
+                {% else %}
+                    ☆ Зберегти допис
+                {% endif %}
+            </button>
+        </form>
+
+        {% if user_collections %}
+            <form method="post"
+                  action="{% url 'add_post_to_collection' post.pk %}"
+                  class="d-flex gap-2">
+
+                {% csrf_token %}
+
+                <select name="collection_id"
+                        class="form-select"
+                        required>
+                    <option value="">Оберіть добірку</option>
+
+                    {% for collection in user_collections %}
+                        <option value="{{ collection.pk }}">
+                            {{ collection.title }}
+                        </option>
+                    {% endfor %}
+                </select>
+
+                <button type="submit" class="btn btn-primary">
+                    Додати
+                </button>
+            </form>
+        {% else %}
+            <a href="{% url 'collection_create' %}"
+               class="btn btn-outline-secondary">
+                Створити добірку
+            </a>
+        {% endif %}
+
+    </div>
+
+{% endif %}
+
+
+<article class="content-box shadow-sm mb-4">
+
+    <span class="badge category-badge mb-3">
+        {{ post.category.name }}
+    </span>
+
+    <h1 class="fw-bold">{{ post.title }}</h1>
+    {% if user.is_authenticated and user == post.author %}
+    <a href="{% url 'post_edit' post.pk %}"
+       class="btn btn-outline-primary btn-sm mb-3">
+        Редагувати допис
+    </a>
+
+     <a href="{% url 'post_history' post.pk %}"
+        class="btn btn-outline-secondary btn-sm mb-3">
+            Історія редакцій
+    </a>
+{% endif %}
+
+    <div class="text-muted mb-4">
+        Автор: {{ post.author.username }}
+        · {{ post.created_at|date:"d.m.Y H:i" }}
+        · 👁 Переглядів: {{ post.views_count }}
+    </div>
+
+    <hr>
+
+    <div class="fs-5 lh-lg">
+        {{ post.content|linebreaks }}
+    </div>
+
+</article>
+
+<section class="content-box shadow-sm">
+    <h3 class="mb-4">
+        Коментарі ({{ comments|length }})
+    </h3>
+
+    {% for comment in comments %}
+        <div class="border-bottom pb-3 mb-3">
+            <div class="d-flex justify-content-between">
+                <strong>{{ comment.author.username }}</strong>
+                <small class="text-muted">{{ comment.created_at|date:"d.m.Y H:i" }}</small>
+            </div>
+
+            <div class="mt-2">{{ comment.content|linebreaks }}</div>
+
+            {% if user.is_authenticated %}
+                <form method="post"
+                      action="{% url 'report_comment' comment.pk %}"
+                      class="mt-3">
+                    {% csrf_token %}
+                    <textarea name="reason"
+                              class="form-control form-control-sm mb-2"
+                              rows="2"
+                              maxlength="500"
+                              placeholder="Причина скарги..."
+                              required></textarea>
+                    <button type="submit" class="btn btn-outline-danger btn-sm">
+                        Поскаржитися
+                    </button>
+                </form>
+            {% endif %}
+        </div>
+    {% empty %}
+        <p class="text-muted">Коментарів поки немає.</p>
+    {% endfor %}
+
+<hr class="my-4">
+
+{% if user.is_authenticated %}
+    <h4>Залишити коментар</h4>
+
+    <form method="post"
+          action="{% url 'comment_create' post.pk %}">
+        {% csrf_token %}
+
+        {{ comment_form.as_p }}
+
+        <button type="submit" class="btn btn-primary">
+            Опублікувати коментар
+        </button>
+    </form>
+{% else %}
+    <p>
+        Щоб залишити коментар,
+        <a href="{% url 'login' %}">увійдіть у систему</a>.
+    </p>
+{% endif %}
+
+</section>
+
+{% endblock %}

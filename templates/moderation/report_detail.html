@@ -1,0 +1,62 @@
+
+{% extends 'base.html' %}
+
+{% block title %}Розгляд скарги{% endblock %}
+
+{% block content %}
+
+<div class="content-box shadow-sm">
+
+    <h2 class="mb-4">Розгляд скарги №{{ report.pk }}</h2>
+
+    <h5>Коментар користувача {{ report.comment.author.username }}</h5>
+
+    <div class="alert alert-light border">
+        {{ report.comment.content|linebreaks }}
+    </div>
+
+    <h5>Причина скарги</h5>
+    <p>{{ report.reason }}</p>
+
+    <p class="text-muted">
+        Статус: {{ report.status }}
+    </p>
+
+    {% if report.status == 'pending' %}
+
+        <hr>
+
+        <h5 class="mb-3">Приховати коментар</h5>
+
+        <form method="post"
+              action="{% url 'hide_comment' report.pk %}">
+            {% csrf_token %}
+
+            {{ hide_form.as_p }}
+
+            <button type="submit" class="btn btn-danger">
+                Приховати коментар
+            </button>
+        </form>
+
+        <hr>
+
+        <form method="post"
+              action="{% url 'reject_report' report.pk %}">
+            {% csrf_token %}
+
+            <button type="submit" class="btn btn-outline-secondary">
+                Відхилити скаргу
+            </button>
+        </form>
+
+    {% endif %}
+
+    <a href="{% url 'moderation_dashboard' %}"
+       class="btn btn-link mt-4">
+        Назад до списку
+    </a>
+
+</div>
+
+{% endblock %}
